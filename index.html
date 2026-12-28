@@ -251,6 +251,31 @@ function frame(){
 addEventListener('resize',function(){last=-1});
 frame();
 
+/* سكرول تلقائي: ثانية ونص على كل سيكشن، ويقف أول ما الزائر يلمس الصفحة */
+var HOLD=1500,GLIDE=900,auto=true;
+function stops(){
+ var H=innerHeight,top=function(el){return el.getBoundingClientRect().top+scrollY},s=[0];
+ s.push(top(say)-(H-say.offsetHeight)/2);
+ var nt=top(nums),span=nums.offsetHeight-H;
+ figs.forEach(function(f,i){s.push(nt+span*(i+.5)/figs.length)});
+ s.push(top($('.work'))-80,top($('.bento'))-80,R.scrollHeight-H);
+ return s.map(function(v){return Math.max(0,Math.round(v))});
+}
+function off(){auto=false}
+['wheel','touchstart','keydown','mousedown'].forEach(function(ev){addEventListener(ev,off,{passive:true})});
+function glide(to,done){
+ var from=scrollY,t1=performance.now();
+ (function g(n){if(!auto)return;var t=clamp((n-t1)/GLIDE);scrollTo(0,from+(to-from)*io3(t));if(t<1)requestAnimationFrame(g);else done()})(t1);
+}
+function next(){
+ if(!auto)return;
+ var s=stops(),to=null;
+ for(var i=0;i<s.length;i++)if(s[i]>scrollY+10){to=s[i];break}
+ if(to===null)return;
+ glide(to,function(){setTimeout(next,HOLD)});
+}
+(function wait(){if(!auto)return;if(R.classList.contains('ready'))setTimeout(next,HOLD);else setTimeout(wait,100)})();
+
 if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.35});$$('.t').forEach(function(t){io.observe(t)})}
 else $$('.t').forEach(function(t){t.classList.add('in')});
 })();
