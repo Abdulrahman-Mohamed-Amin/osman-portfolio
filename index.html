@@ -26,6 +26,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-a
 .ready .load{clip-path:inset(0 0 100% 0);pointer-events:none}
 
 /* top bar */
+.veil{position:fixed;inset:0 0 auto;z-index:15;background:var(--white);opacity:0;pointer-events:none;transition:opacity .35s}
 .top{position:fixed;inset:0 0 auto;z-index:20;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:18px var(--pad);font-size:.875rem;font-weight:500}
 .top .clock{color:var(--mute);font-variant-numeric:tabular-nums}
 .top .pill{justify-self:end}
@@ -34,7 +35,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-a
 .top::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#fff 55%,#fff0);pointer-events:none}
 
 /* hero */
-.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+
 .hero{position:relative;min-height:max(100svh,560px);display:flex;align-items:center;padding:90px var(--pad) 130px}
 .intro{display:flex;align-items:center;gap:clamp(18px,4.5vw,76px)}
 .card{flex:none;width:min(27vw,46vh);aspect-ratio:690/945;overflow:hidden;border-radius:clamp(14px,1.6vw,26px);background:var(--sky)}
@@ -54,27 +55,19 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-a
 
 /* numbers */
 .nums{position:relative}
-.js .nums{height:520vh}
-.js .nums .stage{height:100vh;height:100svh}
-.nums .stage{height:auto}
 .fig{display:grid;place-content:center;justify-items:center;text-align:center;padding:8vh var(--pad)}
-.js .fig{position:absolute;inset:0;transform:translateY(100%);visibility:hidden;transition:transform .85s cubic-bezier(.7,0,.2,1),visibility .85s}
-.js .fig:first-child,.js .fig.on{transform:none;visibility:visible}
-.js .fig.gone{transform:translateY(-100%);visibility:hidden}
+.fig{min-height:100vh;min-height:100svh}
 .big{position:relative;font-weight:800;font-size:min(29vw,62vh);line-height:1;letter-spacing:-.045em;color:var(--ghost);direction:ltr;font-variant-numeric:tabular-nums;white-space:nowrap}
 .big::before,.big::after{content:attr(data-t);position:absolute;inset:0;color:var(--ink);clip-path:inset(-5%)}
 .big::after{color:var(--blue);clip-path:inset(-5% -5% -5% calc(100% - var(--b,0)*100%))}
 .js .big::before{transition:clip-path 1.3s cubic-bezier(.5,0,.2,1) .35s}
 .js .big::after{transition:clip-path .9s var(--ease) 1.6s}
-.js .fig:not(.on):not(.gone) .big::before{clip-path:inset(105% -5% -5% -5%);transition:none .85s}
-.js .fig:not(.on):not(.gone) .big::after{clip-path:inset(-5% -5% -5% 105%);transition:none}
+.js .fig:not(.on) .big::before{clip-path:inset(105% -5% -5% -5%);transition:none .85s}
+.js .fig:not(.on) .big::after{clip-path:inset(-5% -5% -5% 105%);transition:none}
 .fig p{font-weight:500;font-size:clamp(1.15rem,2.3vw,2.1rem);line-height:1.55;margin-top:.4em}
 .fig p small{display:block;font-size:.62em;font-weight:400;color:var(--mute)}
 .fig em{font-style:normal;color:var(--blue)}
-.rail{display:none}
-.js .rail{position:absolute;inset:auto var(--pad) clamp(24px,4.5vh,44px);display:flex;gap:8px}
-.rail i{flex:1;height:4px;border-radius:4px;background:var(--ghost);overflow:hidden}
-.rail i::after{content:"";display:block;height:100%;border-radius:4px;background:var(--ink);transform:scaleX(var(--p,0));transform-origin:right}
+
 
 /* work */
 .work{padding:20vh var(--pad) 0}
@@ -168,7 +161,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-a
  <div class="fig"><div class="big" data-n="46" data-t="46">46</div><p>مليون ريال تمويل</p></div>
  <div class="fig"><div class="big w" data-n="1096" style="--b:.343" data-t="1,096">1,096</div><p>وحدة عقارية<small><em>376 مكتملة</em> و720 تحت الإنشاء</small></p></div>
  <div class="fig"><div class="big" data-n="18" data-t="18">18</div><p>مليون ريال ضريبة مستردة<small>خلال 6 سنوات</small></p></div>
- <div class="rail" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 </div></section>
 
 <section class="work"><h2 class="vh">الخبرة</h2>
@@ -229,7 +221,7 @@ setTimeout(function(){R.classList.add('ready')},2500);
 var say=$('.say');say.innerHTML=say.textContent.trim().split(/\s+/).map(function(w){return '<span>'+w+'</span>'}).join(' ');
 var words=$$('.say span');
 
-var figs=$$('.fig'),rail=$$('.rail i'),jobs=$$('.job'),nums=$('.nums');
+var figs=$$('.fig'),jobs=$$('.job');
 var y=scrollY,last=-1;
 
 function frame(){
@@ -237,16 +229,10 @@ function frame(){
  var target=scrollY;y+=(target-y)*.14;if(Math.abs(target-y)<.3)y=target;
  var H=innerHeight,lag=y-target;
  if(y===last)return;last=y;
- var r=say.getBoundingClientRect(),p=clamp((H*.86-(r.top-lag))/(r.height+H*.3)),n=Math.round(p*words.length);
+ var a=words[0].getBoundingClientRect(),b=words[words.length-1].getBoundingClientRect(),p=clamp((H*.95-(a.top-lag))/(b.bottom-a.top+H*.15)),n=Math.round(p*words.length);
  words.forEach(function(w,i){w.classList.toggle('on',i<n)});
 
- var q=clamp((y-nums.offsetTop)/(nums.offsetHeight-H))*figs.length;
- var cur=y<nums.offsetTop-H*.45?-1:Math.min(figs.length-1,Math.floor(q));
- figs.forEach(function(f,i){
-  f.classList.toggle('on',i===cur);f.classList.toggle('gone',i<cur);
-  rail[i].style.setProperty('--p',clamp(q-i));
- });
- jobs.forEach(function(j){j.style.setProperty('--w',clamp((H*.98-(j.getBoundingClientRect().top-lag))/(H*.5)))});
+ jobs.forEach(function(j){j.style.setProperty('--w',clamp((H*.98-(j.getBoundingClientRect().top-lag))/(H*.16)))});
 }
 addEventListener('resize',function(){last=-1});
 frame();
@@ -254,19 +240,35 @@ frame();
 /* سكرول تلقائي: ثانيتين على كل سيكشن، ويقف أول ما الزائر يلمس الصفحة */
 var HOLD=2000,GLIDE=900,auto=true;
 function stops(){
- var H=innerHeight,top=function(el){return el.getBoundingClientRect().top+scrollY},s=[0];
- s.push(top(say)-(H-say.offsetHeight)/2);
- var nt=top(nums),span=nums.offsetHeight-H;
- figs.forEach(function(f,i){s.push(nt+span*(i+.5)/figs.length)});
- s.push(top($('.work'))-80,top($('.bento'))-80,R.scrollHeight-H);
- var inN=function(v){return v>nt&&v<nt+span},out=[],step=H*.7;
- s.forEach(function(v,i){
-  if(i&&!(inN(v)&&inN(s[i-1]))){var a=out[out.length-1],k=Math.ceil((v-a)/step);for(var j=1;j<k;j++)out.push(a+(v-a)*j/k)}
-  out.push(v);
- });
- return out.map(function(v){return Math.max(0,Math.round(v))});
+ var H=innerHeight,hh=$('.top').offsetHeight+12,avail=H-hh-12,max=R.scrollHeight-H;
+ var box=function(els,k){var t=1e9,b=-1e9;els.forEach(function(e){var r=e.getBoundingClientRect();t=Math.min(t,r.top+scrollY);b=Math.max(b,r.bottom+scrollY)});return {t:t,b:b,k:k}};
+ var bl=[box([words[0],words[words.length-1]],'say')];
+ figs.forEach(function(f){bl.push(box([].slice.call(f.children),'fig'))});
+ jobs.forEach(function(j){bl.push(box([j],'job'))});
+ $$('.t').forEach(function(t){bl.push(box([t],'t'))});
+ var out=[];
+ for(var i=0;i<bl.length;){
+  var g={t:bl[i].t,b:bl[i].b},j=i+1;
+  /* الوظايف مع بعض لو كلها باينة، والبوكسات اللي في نفس الصف مع بعض */
+  while(j<bl.length&&bl[j].k===bl[i].k&&(bl[i].k==='job'||(bl[i].k==='t'&&Math.abs(bl[j].t-bl[i].t)<5))&&Math.max(g.b,bl[j].b)-g.t<=avail){g.b=Math.max(g.b,bl[j].b);j++}
+  var h=g.b-g.t;
+  if(h<=avail)out.push({y:g.t-hh-(avail-h)/2,t:g.t,b:g.b});
+  else{var c=g.t-hh;out.push({y:c});while(c+hh+avail<g.b){c=Math.min(c+avail*.85,g.b+12-H);out.push({y:c})}}
+  i=j;
+ }
+ out.push({y:max});
+ out.forEach(function(o){o.y=Math.round(Math.min(max,Math.max(0,o.y)))});
+ return out.sort(function(a,b){return a.y-b.y}).filter(function(o,i,a){return !i||o.y-a[i-1].y>30});
 }
-function off(){auto=false}
+var vT=d.createElement('div'),vB=d.createElement('div');vT.className=vB.className='veil';d.body.appendChild(vT);d.body.appendChild(vB);
+/* غطا أبيض فوق وتحت الجزء اللي عليه الدور، عشان ما يبانش نص بوكس */
+function veil(o){
+ if(!o||o.t==null){vT.style.opacity=vB.style.opacity=0;return}
+ var gap=3,a=o.t-scrollY-gap,b=o.b-scrollY+gap;
+ vT.style.height=Math.max(0,a)+'px';vB.style.top=b+'px';vB.style.height=Math.max(0,innerHeight-b)+'px';
+ vT.style.opacity=vB.style.opacity=1;
+}
+function off(){auto=false;veil(null)}
 ['wheel','touchstart','keydown','mousedown'].forEach(function(ev){addEventListener(ev,off,{passive:true})});
 function glide(to,done){
  var from=scrollY,t1=performance.now();
@@ -275,14 +277,15 @@ function glide(to,done){
 function next(){
  if(!auto)return;
  var s=stops(),to=null;
- for(var i=0;i<s.length;i++)if(s[i]>scrollY+10){to=s[i];break}
+ for(var i=0;i<s.length;i++)if(s[i].y>scrollY+10){to=s[i];break}
+ veil(null);
  if(to===null)return;
- glide(to,function(){setTimeout(next,HOLD)});
+ glide(to.y,function(){if(auto)veil(to);setTimeout(next,HOLD)});
 }
 (function wait(){if(!auto)return;if(R.classList.contains('ready'))setTimeout(next,HOLD);else setTimeout(wait,100)})();
 
-if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.35});$$('.t').forEach(function(t){io.observe(t)})}
-else $$('.t').forEach(function(t){t.classList.add('in')});
+if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.35});$$('.t').forEach(function(t){io.observe(t)});var fo=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('on');fo.unobserve(e.target)}})},{threshold:.6});figs.forEach(function(f){fo.observe(f)})}
+else{$$('.t').forEach(function(t){t.classList.add('in')});figs.forEach(function(f){f.classList.add('on')})}
 })();
 </script>
 </body>
